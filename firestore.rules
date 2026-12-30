@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function memberPath() {
+      return /databases/$(database)/documents/members/$(request.auth.uid);
+    }
+    function member() {
+      return get(memberPath()).data;
+    }
+    function active() {
+      return request.auth != null && exists(memberPath()) && member().active == true;
+    }
+    function manager() {
+      return active() && member().role == 'manager';
+    }
+    function mine(person) {
+      return active() && person == member().staff;
+    }
+    function task(id) {
+      return get(/databases/$(database)/documents/work/$(id)).data;
+    }
+
+    // Who may log in. Only the manager gives access.
+    match /members/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || manager());
+      allow create, delete: if manager();
+      allow update: if manager()
+        || (active() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['temp'])
+            && request.resource.data.temp == false);
+    }
+
+    // Staff see only their own card.
+    match /staff/{id} {
+      allow read: if manager() || mine(id);
+      allow write: if manager();
+    }
+
+    // The manager gives tasks. Staff read only their own.
+    match /work/{id} {
+      allow read: if manager() || mine(resource.data.person);
+      allow write: if manager();
+    }
+
+    // Staff report only on their own tasks.
+    match /reports/{id} {
+      allow read: if manager() || mine(resource.data.person);
+      allow create, update: if manager()
+        || (mine(request.resource.data.person)
+            && request.resource.data.keys().hasOnly(['date', 'month', 'person', 'status', 'note', 'at', 'by'])
+            && request.resource.data.status in ['Finished', 'Not finished']
+            && request.resource.data.note is string
+            && request.resource.data.note.size() <= 2000
+            && request.resource.data.by == 'staff'
+            && task(id).person == request.resource.data.person
+            && task(id).date == request.resource.data.date
+            && task(id).month == request.resource.data.month);
+      allow delete: if manager() || mine(resource.data.person);
+    }
+
+    // Everything else is for the manager only.
+    match /tasks/{id} { allow read, write: if manager(); }
+    match /items/{id} { allow read, write: if manager(); }
+    match /incubatees/{id} { allow read, write: if manager(); }
+    match /reviews/{id} { allow read, write: if manager(); }
+    match /attendance/{id} { allow read, write: if manager(); }
+    match /settings/{id} { allow read, write: if manager(); }
+  }
+}
