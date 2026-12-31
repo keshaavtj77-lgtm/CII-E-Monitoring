@@ -14,7 +14,7 @@ header{background:#161412;color:#fff;position:sticky;top:env(safe-area-inset-top
 h1{font-size:21px;line-height:1.2;margin:0;max-width:calc(100% - 72px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header span{font-size:14px;color:#cfc9c0}
 header button{background:none;border:0;color:#fff;width:44px;padding:0;display:grid;place-items:center;position:absolute;top:calc(50% - 22px)}
-header button[data-act=back],header button[data-act=menu]{left:max(6px,env(safe-area-inset-left,0px))}header button[data-act=csv]{right:max(6px,env(safe-area-inset-right,0px))}
+header button[data-act=back],header button[data-act=menu],header button[data-act=account]{left:max(6px,env(safe-area-inset-left,0px))}header button[data-act=csv]{right:max(6px,env(safe-area-inset-right,0px))}
 #head.home{padding-top:14px}#head.home h1{font-size:26px;max-width:100%}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 main{padding-block:16px}main>.soft,main>small{color:var(--ink)}
@@ -80,10 +80,10 @@ dialog form{padding:10px 18px 0}dialog form::before{content:"";display:block;wid
 .app{margin:0 0 0 calc(var(--x) + 216px);max-width:1064px;padding-bottom:90px}header,main{padding-inline:28px}header{min-height:68px}h1{font-size:24px}.hero{margin-inline:-28px;border-radius:0}
 nav{left:var(--x);top:0;bottom:0;transform:none;width:216px;border:0;background:#161412;color:#fff;display:flex;flex-direction:column;gap:4px;padding:84px 12px 20px}
 nav{justify-content:flex-start}nav a{flex:none;display:flex;align-items:center;gap:10px;font-size:16px;color:#cfc9c0;padding:4px 6px;min-height:48px}nav a span{padding:6px}nav a[aria-current]{color:#fff;background:#322d28}nav a[aria-current] span{background:none;color:#ff7f63}
-nav a.only{display:flex!important}nav b.only{display:block!important;font-size:14px;color:#a39c92;padding:14px 10px 4px;font-weight:500}nav{overflow-y:auto}header button[data-act=menu],.cells{display:none}
+nav a.only,nav button.only{display:flex!important}nav b.only{display:block!important;font-size:14px;color:#a39c92;padding:14px 10px 4px;font-weight:500}nav button.navbtn{flex:none;align-items:center;gap:10px;width:100%;border:0;background:none;font-size:16px;font-weight:400;color:#cfc9c0;padding:4px 6px;min-height:48px;text-align:start}nav button.navbtn span{padding:6px}nav{overflow-y:auto}header button[data-act=menu],.cells{display:none}
 #fab{right:calc(var(--x) + 28px);bottom:28px}#toast{bottom:28px}}
 @media(hover:hover){button:hover{border-color:var(--soft)}nav a:hover{color:var(--ink)}button.tap:hover b{text-decoration:underline}}
-@media(hover:hover) and (min-width:960px){nav a:hover{color:#fff}}
+@media(hover:hover) and (min-width:960px){nav a:hover,nav button.navbtn:hover{color:#fff}}
 
 /* logins */
 .solo #head.home{padding-bottom:12px}
@@ -91,5 +91,10 @@ nav a.only{display:flex!important}nav b.only{display:block!important;font-size:1
 .err{color:var(--brick);font-weight:700;font-size:15px}.err:empty{display:none}
 .hand{background:var(--bar);border-radius:12px;padding:14px;margin:14px 0;overflow-wrap:anywhere;white-space:pre-line}
 dialog.must::backdrop{background:#161412}
-.solo nav{display:none}@media(max-width:959px){body:not(.solo) .acct{display:none}}.solo .app{padding-bottom:60px}.solo #toast{bottom:28px}
+.solo nav{display:none}.solo .app{padding-bottom:60px}.solo #toast{bottom:28px}
 @media(min-width:960px){.solo .app{margin:0 auto}}
+.get-app-wrap{max-width:420px;margin:0 auto 24px;display:flex;justify-content:center}
+#get-app{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:700;box-shadow:0 2px 8px #00000014}
+#get-app svg{width:20px;height:20px}
+.steps{margin:14px 0 6px;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+

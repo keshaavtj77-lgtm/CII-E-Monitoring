@@ -9,9 +9,9 @@ let auth, au, fs, db, appMod, member = null;
 export const isShared = () => shared;
 export const currentEmail = () => auth?.currentUser?.email || '';
 
-export function saveFile({ filename, data }) {
+export function saveFile({ filename, data, type = 'application/octet-stream' }) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
+  a.href = URL.createObjectURL(new Blob([data], { type }));
   a.download = filename;
   document.body.append(a);
   a.click();

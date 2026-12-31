@@ -1,6 +1,9 @@
 import './style.css';
 import {openStore,saveFile,isShared,setLogin} from './store.js';
 import {loginScreen,accountDialog,passwordDialog,loginDialog} from './login.js';
+import {initPWA} from './pwa.js';
+import {openExportDialog} from './export.js';
+initPWA();
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -88,7 +91,7 @@ function home(){
   ${act.length?`<div class="sec"><h2>Incubatee progress</h2></div><section class="card">${act.sort((a,b)=>(b.progress??-1)-(a.progress??-1)).map(progress).join('')}</section>`:''}
   ${data.incubatees.length?`<div class="figs"><div><strong>${act.length}</strong><span>Active incubatees</span></div><div><strong>${data.reviews.filter(r=>(r.date||'').startsWith(today().slice(0,7))).length}</strong><span>Reviews this month</span></div><div><strong>${data.incubatees.reduce((t,i)=>t+(Number(i.jobs)||0),0)}</strong><span>Jobs created</span></div><div><strong style="font-size:17px;line-height:30px">${money(data.incubatees.reduce((t,i)=>t+(Number(i.funding)||0),0))}</strong><span>Funding received</span></div></div>`:''}
   ${staff.length?`<div class="sec"><h2>Attendance today</h2></div><section class="card"><div class="item"><div><b>${marked} of ${staff.length} staff marked</b><small>${show(today())}</small></div>${btn('goto',marked===staff.length?'View':'Mark','sm','data-n="attendance"')}</div></section>`:''}
-  <div class="sec"><h2>Backup</h2></div><section class="card"><p class="soft">${isShared()?'Download a copy of all records. Logins and passwords are not included.':'Trial mode: records are saved only in this browser and there are no logins. Connect Firebase to start.'}</p><div class="row" style="margin-top:12px"><button type="button" class="sm" data-act="backup">Download backup</button><button type="button" class="sm" data-act="restore">Restore backup</button></div></section>`;
+  <div class="sec"><h2>Backup &amp; reports</h2></div><section class="card"><p class="soft">${isShared()?'Download attendance and task status reports for staff and office bearers in Excel or PDF, or save a full JSON backup. Logins and passwords are not included.':'Trial mode: records are saved only in this browser and there are no logins. Connect Firebase to start.'}</p><div class="row" style="margin-top:12px"><button type="button" class="sm go" data-act="export-xlsx">Excel (.xlsx)</button><button type="button" class="sm go" data-act="export-pdf">PDF (.pdf)</button><button type="button" class="sm" data-act="backup">JSON backup</button><button type="button" class="sm" data-act="restore">Restore JSON</button></div></section>`;
 }
 const order=(a,b)=>(a.due||'9').localeCompare(b.due||'9');
 const okPhoto=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
@@ -191,7 +194,7 @@ function daily(){
   <div class="chips">${pick.length<2?'':[['','Everyone'],...pick.map(p=>[p.id,p.name])].map(o=>`<button type="button" class="sm ${o[0]===me?'go':''}" aria-pressed="${o[0]===me}" data-act="me" data-id="${esc(o[0])}">${esc(o[1])}</button>`).join('')}</div>
   ${!loaded(m)?'<p class="soft">Loading tasks…</p>':`<section class="card"><div class="row sp"><h2>${t.all?d>today()?count(t.all,'task')+' given':`${t.fin} of ${count(t.all,'task')} finished`:'No tasks given'}</h2>${d===today()?'<small>Today</small>':`<button type="button" class="sm" data-act="dday" data-n="0">Go to today</button>`}</div>${t.all&&d<=today()?`<div class="bar"><i style="width:${t.fin/t.all*100}%"></i></div>`:''}<p style="margin-top:10px"><small>${t.all&&d<=today()?`${t.not} not finished · ${t.wait} ${d<today()?'with no report':'still to report'}. `:''}${boss?'Press + on a person to give tasks for this day.':'Your manager gives the tasks. Report each one as Finished or Not finished.'}</small></p></section>
   <div class="grid">${ps.map(p=>{const l=workOf(p.id,d),x=sum(l);return`<section class="card"><div class="who">${face(p,1)}<div><h2>${esc(p.name)}</h2><small>${l.length?d>today()?count(x.all,'task')+' given':`${x.fin} of ${x.all} finished`:'No tasks given'}</small></div>${boss&&l.length?round('wa','chat','Send tasks to '+esc(p.name)+' on WhatsApp',`data-id="${esc(p.id)}" data-n="${d}"`):''}${boss?round('give','add','Give tasks to '+esc(p.name),`data-id="${esc(p.id)}"`):''}</div>${l.length?'<div style="height:12px"></div>':''}${l.map(workRow).join('')}</section>`}).join('')}</div>`}
-  <div class="sec"><h2>Progress for the month</h2></div>${month()}${!loaded(S.month)?'<p class="soft">Loading tasks…</p>':`<div class="grid">${ps.map(p=>{const x=sum(data.work.filter(w=>w.person===p.id&&inMonth(w.date)&&w.date<=today())),q=x.all?Math.round(x.fin/x.all*100):0;
+  <div class="sec"><h2>Progress for the month</h2>${boss?'<button type="button" class="sm" data-act="export-xlsx">Excel / PDF</button>':''}</div>${month()}${!loaded(S.month)?'<p class="soft">Loading tasks…</p>':`<div class="grid">${ps.map(p=>{const x=sum(data.work.filter(w=>w.person===p.id&&inMonth(w.date)&&w.date<=today())),q=x.all?Math.round(x.fin/x.all*100):0;
     return`<section class="card"><div class="row sp"><b>${esc(p.name)}</b><b>${x.all?q+'%':''}</b></div>${x.all?`<div class="bar"><i style="width:${q}%"></i></div><p style="margin-top:8px"><small>${x.fin} of ${x.all} finished · ${x.not} not finished · ${x.wait} not reported</small></p>`:'<p><small>No tasks given in this month.</small></p>'}</section>`}).join('')}</div>`}`;
 }
 function workForm(id,person){ // manager only: one task per line when new
@@ -242,10 +245,10 @@ function attendance(){
   <div class="grid">${!loaded(S.day.slice(0,7))?wait:people.map(p=>{const a=data.attendance.find(x=>x.person===p.id&&x.date===S.day)||{},h=hours(a),k=(n,l)=>`data-att="${esc(p.id)}" data-k="${n}" ${dis} aria-label="${l} for ${esc(p.name)}"`;
     return`<section class="card" data-p="${esc(p.id)}"><div class="who">${face(p,1)}<div><b>${esc(p.name)}</b><br><small>${esc(a.status||'Not marked')}</small></div>${h==null?'':h<0?tag('Check times'):`<b>${h.toFixed(1)} h</b>`}</div>${seg('mark',a.status||'',MARKS.map(m=>[m,m]),'mark',`data-id="${esc(p.id)}" ${dis}`)}
     ${a.status==='Present'||a.status==='On duty'||a.work||a.in||a.out?`<div class="time"><label>In<input type="time" ${k('in','In time')} value="${esc(a.in)}"></label><label>Out<input type="time" ${k('out','Out time')} value="${esc(a.out)}"></label><label class="w">Work done<input type="text" ${k('work','Work done')} value="${esc(a.work)}"></label></div>`:''}</section>`}).join('')||`<section class="card empty"><p class="soft">No ${S.group==='staff'?'staff':'active incubatees'} recorded yet.</p><div class="row">${addBtn(S.group)}</div></section>`}</div>
-  ${people.length?`<div class="sec"><h2>Monthly register</h2></div>${month()}<section class="card">${!loaded(S.month)?wait:people.map(p=>{const s=sums(p.id);return`<div class="item"><div><b>${esc(p.name)}</b><small>${s.p} present · ${s.d} on duty · ${s.l} leave · ${s.a} absent</small></div><b>${s.h.toFixed(1)} h</b></div>`}).join('')}</section>`:''}`;
+  ${people.length?`<div class="sec"><h2>Monthly register</h2>${boss?'<button type="button" class="sm" data-act="export-xlsx">Excel / PDF</button>':''}</div>${month()}<section class="card">${!loaded(S.month)?wait:people.map(p=>{const s=sums(p.id);return`<div class="item"><div><b>${esc(p.name)}</b><small>${s.p} present · ${s.d} on duty · ${s.l} leave · ${s.a} absent</small></div><b>${s.h.toFixed(1)} h</b></div>`}).join('')}</section>`:''}`;
 }
 const accountBtn=()=>isShared()?`<button type="button" data-act="account" class="acct" aria-label="My account">${icon('user')}</button>`:'';
-const menuBtn=()=>accountBtn()+(!boss?'':`<button type="button" data-act="menu" aria-label="Main menu">${icon('menu')}</button>`);
+const menuBtn=()=>!boss?accountBtn():`<button type="button" data-act="menu" aria-label="Main menu">${icon('menu')}</button>`;
 function menu(){
   const d=$('#dlg'),row=t=>`<button type="button" data-n="${t[0]}" ${t[0]===S.tab?'aria-current="page"':''}>${icon(t[0])}<span>${t[1]}</span></button>`;
   d.innerHTML=`<form class="menu"><h2>Main menu</h2>${TABS.map(row).join('')}<h3>Cells</h3>${CELLS.map(row).join('')}${isShared()?'<h3>Login</h3><button type="button" data-n="" data-acct>'+icon('user')+'<span>My account</span></button>':''}<div class="row end"><button type="button" data-x>Close</button></div></form>`;
@@ -257,7 +260,7 @@ function render(){
   const cur=S.tab==='reviews'?'incubatees':S.tab==='tasks'?'daily':S.tab;
   const link=(t,on)=>`<a href="#${t[0]}" ${on?'aria-current="page"':''}><span>${icon(t[0])}</span>${t[1]}</a>`,onCell=CELLS.some(t=>t[0]===cur);
   document.body.classList.toggle('solo',!boss);
-  $('#nav').innerHTML=TABS.map(t=>link(t,t[0]===cur)).join('')+`<b class="only">Cells</b>`+CELLS.map(t=>link(t,t[0]===cur).replace('<a ','<a class="only" ')).join('');
+  $('#nav').innerHTML=TABS.map(t=>link(t,t[0]===cur)).join('')+`<b class="only">Cells</b>`+CELLS.map(t=>link(t,t[0]===cur).replace('<a ','<a class="only" ')).join('')+(isShared()?`<b class="only">Login</b><button type="button" class="only navbtn" data-act="account"><span>${icon('user')}</span>My account</button>`:'');
   const up=['incubatees','reviews','staff','tasks','items','settings'].every(c=>ready[c]),fab=$('#fab');
   if(S.detail&&!by('incubatees',S.detail))S.detail=null;
   const v=scr(),c=v==='home'?'daily':v===S.tab&&group()?'staff':v,det=S.detail&&S.tab==='incubatees';
@@ -360,6 +363,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const{act,c,id,ref,n}=b.dataset;
   if(act==='account')accountDialog($('#dlg'),toast);
   if(act==='login'){const s=by('staff',id);loginDialog($('#dlg'),{id,name:s.name,email:s.email||''},members.find(x=>x.staff===id),toast)}
+  if(act==='export-xlsx'||act==='export-pdf')openExportDialog($('#dlg'),{db,defaultMonth:S.month,defaultScope:cell()||'all',defaultFormat:act==='export-pdf'?'pdf':'xlsx',officeLabel:OFFICE,cellNames:CELLS.map(x=>x[1]),saveFile,toast});
   if(act==='backup')backup();
   if(act==='restore')$('#restore').click();
   if(act==='add')form(c,null,ref);

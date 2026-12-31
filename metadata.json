@@ -1,5 +1,8 @@
 {
   "name": "CII&E Monitoring",
   "description": "Daily tasks and staff reports at CII&E, with a login for each person.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

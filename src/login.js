@@ -1,5 +1,6 @@
 // Login screen, account dialog, and the manager's dialog for staff logins.
 import { logIn, logOut, sendReset, changePassword, createLogin, setLogin, currentEmail } from './store.js';
+import { mountGetApp } from './pwa.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MIN = 8;
@@ -13,7 +14,7 @@ const why = e => ({
   'auth/network-request-failed': 'No connection. Check the internet and try again.',
   'auth/email-already-in-use': 'This email already has a login. Use a different email.',
   'auth/weak-password': `Use at least ${MIN} characters.`,
-  'auth/operation-not-allowed': 'Email and password login is not switched on in Firebase yet.',
+  'auth/operation-not-allowed': 'Email and password login is not switched on in Firebase yet. Enable Email/Password in Firebase Console > Authentication > Sign-in method.',
   'permission-denied': 'Firebase refused this. Only the manager can do it.',
 }[e?.code] || 'That did not work. Try again.');
 
@@ -22,7 +23,7 @@ async function run(form, action) {
   const go = form.querySelector('.go'), err = form.querySelector('.err');
   err.textContent = '';
   go.disabled = true;
-  try { await action(); return true; } catch (e) { console.error(e); err.textContent = e.message && !e.code ? e.message : why(e); return false; } finally { go.disabled = false; }
+  try { await action(); return true; } catch (e) { if (!e?.code?.startsWith('auth/')) console.error(e); err.textContent = e.message && !e.code ? e.message : why(e); return false; } finally { go.disabled = false; }
 }
 
 export function loginScreen({ state, reason }) {
@@ -38,7 +39,8 @@ export function loginScreen({ state, reason }) {
   }
   view.innerHTML = `<form class="card login" novalidate><h2>Log in</h2><p class="soft">Use the email and password given by the Incubation Manager.</p>
     <div class="f"><label>Email<input id="l-e" type="email" autocomplete="username" required></label><label>Password<input id="l-p" type="password" autocomplete="current-password" required></label></div>
-    <p class="err" role="alert"></p><button class="go">Log in</button><button type="button" class="link">Forgot password?</button></form>`;
+    <p class="err" role="alert"></p><button class="go">Log in</button><button type="button" class="link">Forgot password?</button></form>
+    <div class="get-app-wrap"><button type="button" id="get-app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Get app</span></button></div>`;
   const f = view.querySelector('form'), email = f.querySelector('#l-e');
   f.onsubmit = e => { e.preventDefault(); if (f.reportValidity()) run(f, () => logIn(email.value.trim(), f.querySelector('#l-p').value)); };
   f.querySelector('.link').onclick = async () => {
@@ -47,6 +49,7 @@ export function loginScreen({ state, reason }) {
     try { await sendReset(email.value.trim()); } catch (e) { if (e.code !== 'auth/user-not-found') { err.textContent = why(e); return; } }
     err.textContent = 'If this email has a login, a reset link has been sent to it. Check the spam folder too.';
   };
+  mountGetApp(view, document.querySelector('#dlg'));
 }
 
 export function accountDialog(d, toast) {

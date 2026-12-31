@@ -1,7 +1,12 @@
 {
-  "apiKey": "",
-  "authDomain": "",
-  "projectId": "",
-  "appId": "",
-  "firestoreDatabaseId": ""
+  "projectId": "ardent-unity-n4cnq",
+  "appId": "1:1030301306465:web:f145f37d37ac6b3b32e420",
+  "apiKey": "AIzaSyAgvhq-AgccxF114pwytirZ9B8NvE1D4fs",
+  "authDomain": "ardent-unity-n4cnq.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-ciiemonitoring-fcdaac6a-afd2-4e61-a21a-04a12d3b82da",
+  "storageBucket": "ardent-unity-n4cnq.firebasestorage.app",
+  "messagingSenderId": "1030301306465",
+  "measurementId": "",
+  "oAuthClientId": "1030301306465-qej71ig177d4jq6tab20bj20o7342dap.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
 }
